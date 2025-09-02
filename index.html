@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamic Product Filter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f6f9;
+    }
+    h2 { margin-bottom: 10px; }
+    .filter-container {
+      margin-bottom: 20px;
+    }
+    select {
+      padding: 8px 12px;
+      margin-right: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .product {
+      background: #fff;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .product h4 { margin: 5px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h2>Dynamic Product Filter</h2>
+
+  <div class="filter-container">
+    <label for="category">Category: </label>
+    <select id="category">
+      <option value="all">All</option>
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+      <option value="books">Books</option>
+    </select>
+
+    <label for="price">Price: </label>
+    <select id="price">
+      <option value="all">All</option>
+      <option value="low">Low (below $50)</option>
+      <option value="medium">$50 - $200</option>
+      <option value="high">Above $200</option>
+    </select>
+  </div>
+
+  <div class="products" id="productList">
+    <!-- Products will be injected dynamically -->
+  </div>
+
+  <script>
+    // Sample product data
+    const products = [
+      { name: "Smartphone", category: "electronics", price: 300 },
+      { name: "Laptop", category: "electronics", price: 800 },
+      { name: "T-Shirt", category: "fashion", price: 25 },
+      { name: "Shoes", category: "fashion", price: 70 },
+      { name: "Novel Book", category: "books", price: 15 },
+      { name: "Textbook", category: "books", price: 120 },
+    ];
+
+    const productList = document.getElementById("productList");
+    const categoryFilter = document.getElementById("category");
+    const priceFilter = document.getElementById("price");
+
+    // Function to render products
+    function renderProducts(filteredProducts) {
+      productList.innerHTML = "";
+      if (filteredProducts.length === 0) {
+        productList.innerHTML = "<p>No products found.</p>";
+        return;
+      }
+      filteredProducts.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("product");
+        div.innerHTML = `<h4>${p.name}</h4>
+                         <p>Category: ${p.category}</p>
+                         <p>Price: $${p.price}</p>`;
+        productList.appendChild(div);
+      });
+    }
+
+    // Function to filter products
+    function filterProducts() {
+      const categoryValue = categoryFilter.value;
+      const priceValue = priceFilter.value;
+
+      let filtered = products.filter(p => {
+        // Filter by category
+        if (categoryValue !== "all" && p.category !== categoryValue) return false;
+
+        // Filter by price
+        if (priceValue === "low" && p.price >= 50) return false;
+        if (priceValue === "medium" && (p.price < 50 || p.price > 200)) return false;
+        if (priceValue === "high" && p.price <= 200) return false;
+
+        return true;
+      });
+
+      renderProducts(filtered);
+    }
+
+    // Initial render
+    renderProducts(products);
+
+    // Add event listeners
+    categoryFilter.addEventListener("change", filterProducts);
+    priceFilter.addEventListener("change", filterProducts);
+  </script>
+</body>
+</html>
